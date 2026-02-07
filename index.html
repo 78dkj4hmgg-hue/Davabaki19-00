@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>iCloud Diagnostic</title>
+    <style>
+        body { margin: 0; background: #000; color: #fff; font-family: -apple-system, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+        #flash { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; opacity: 0; z-index: 1000; pointer-events: none; }
+        #scary { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('https://i.imgur.com/vHqY7pX.jpg') no-repeat center center; background-size: cover; display: none; z-index: 2000; }
+        .alert { width: 275px; background: rgba(250, 250, 250, 0.98); backdrop-filter: blur(20px); border-radius: 14px; text-align: center; z-index: 500; color: #000; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        .p-20 { padding: 22px; }
+        .btn { width: 100%; padding: 15px; color: #007AFF; font-size: 17px; background: none; border: none; border-top: 0.5px solid #BCBCC0; cursor: pointer; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+        #term { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; padding: 30px; box-sizing: border-box; background: #000; color: #fff; font-family: monospace; font-size: 15px; z-index: 100; overflow: hidden; }
+    </style>
+</head>
+<body>
+
+    <div id="flash"></div>
+    <div id="scary"></div>
+
+    <div id="box" class="alert">
+        <div class="p-20">
+            <b style="font-size: 17px;">Security Verification</b><br>
+            <span style="font-size: 13px; color: #333;">Hardware ID: 0x882. Camera access required for ID match.</span>
+        </div>
+        <button class="btn" onclick="start()">Allow</button>
+    </div>
+
+    <div id="term"></div>
+
+    <audio id="scream_snd"><source src="https://www.soundjay.com/human/sounds/person-screaming-3.mp3"></audio>
+
+    <script>
+        let running = false;
+
+        // KODUN İÇİNDE CIZILTI ÜRETEN MOTOR
+        function playCircuitNoise() {
+            let ctx = new (window.AudioContext || window.webkitAudioContext)();
+            let osc = ctx.createOscillator();
+            let gain = ctx.createGain();
+            let lfo = ctx.createOscillator();
+            let lfoGain = ctx.createGain();
+
+            osc.type = 'sawtooth'; // Keskin cızırtı tipi
+            osc.frequency.setValueAtTime(100, ctx.currentTime);
+
+            lfo.type = 'square'; // Kesik kesik elektrik çarpması hissi
+            lfo.frequency.setValueAtTime(25, ctx.currentTime);
+            
+            lfoGain.gain.setValueAtTime(150, ctx.currentTime);
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc.frequency);
+            
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            
+            osc.start();
+            lfo.start();
+
+            // Sürekli değişen cızırtı tonu
+            let noiseTimer = setInterval(() => {
+                osc.frequency.setValueAtTime(Math.random() * 600 + 40, ctx.currentTime);
+            }, 40);
+
+            return {osc, lfo, noiseTimer};
+        }
+
+        function start() {
+            if(running) return;
+            running = true;
+
+            // Yapay Cızırtıyı Başlat (Kodun içinden)
+            let sound = playCircuitNoise();
+
+            document.getElementById('box').style.display = 'none';
+            document.getElementById('term').style.display = 'block';
+
+            // 2 ADET ŞİDDETLİ FLAŞ
+            let f = document.getElementById('flash');
+            f.style.opacity = "1";
+            setTimeout(() => {
+                f.style.opacity = "0";
+                setTimeout(() => {
+                    f.style.opacity = "1";
+                    setTimeout(() => { f.style.opacity = "0"; f.style.transition = "opacity 1.2s"; }, 150);
+                }, 200);
+            }, 100);
+
+            // Hintçe Karakter Akışı
+            const codes = ["सिस्टम विफलता", "डेटा चोरी", "कैमरा चालू", "छवि अपलोड", "सर्वर एरर", "हैक", "0x55AF"];
+            let t = document.getElementById('term');
+            let j = 0;
+            let timer = setInterval(() => {
+                t.innerHTML += `> ${codes[Math.floor(Math.random()*codes.length)]} ... [DONE]<br>`;
+                j++;
+
+                // JUMPSCARE ANI
+                if(j > 25) {
+                    clearInterval(timer);
+                    clearInterval(sound.noiseTimer);
+                    sound.osc.stop();
+                    sound.lfo.stop();
+                    
+                    // Çığlık ve Görsel
+                    document.getElementById('scream_snd').play();
+                    document.getElementById('scary').style.display = 'block';
+                    
+                    // Titreşim (Destekleyen cihazlarda)
+                    if(navigator.vibrate) navigator.vibrate([400, 300, 400]);
+                }
+            }, 90);
+        }
+    </script>
+</body>
+</html>
